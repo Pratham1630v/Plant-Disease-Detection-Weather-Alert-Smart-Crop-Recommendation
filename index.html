@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AgriPulse Smart Farming{% endblock %}
+
+{% block content %}
+<!-- 100% Width x 100% Height Full-Screen Image Hero -->
+<section
+  class="fullscreen-hero"
+  style="background-image: linear-gradient(180deg, rgba(10, 30, 18, 0.45) 0%, rgba(10, 30, 18, 0.72) 100%), url('{{ url_for('static', filename='images/farming.png') }}');"
+>
+  <div class="fullscreen-hero-inner">
+    <span class="eyebrow hero-eyebrow">PRECISION AGRICULTURE WORKSPACE</span>
+    <h1>Smart Farming Command Center</h1>
+    <p>Monitor live field conditions, screen leaf health, and match soil nutrients with high-suitability crops.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('crop_recommendation') }}">Recommend Crop</a>
+      <a class="btn btn-light" href="{{ url_for('disease_detection') }}">Scan Leaf Photo</a>
+      <a class="btn btn-glass" href="#dashboard-content">Explore Live Telemetry ↓</a>
+    </div>
+  </div>
+</section>
+
+<!-- Immediate Server-Rendered Content Below Full-Screen Image -->
+<div id="dashboard-content" class="container">
+  <section class="telemetry-strip">
+    <div class="telemetry-panel" id="telemetry-box">
+      <div class="telemetry-header">
+        <span>Live Field Weather — <strong id="wx-location">{{ weather.location }}</strong></span>
+        <div class="telemetry-controls">
+          <span class="sync-tag" id="wx-synced">Live</span>
+          <button type="button" id="sync-telemetry-btn" class="btn btn-small">↻ Sync</button>
+        </div>
+      </div>
+
+      <div class="metrics-row four-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Temperature</span>
+          <strong class="metric-value" id="wx-temp">{{ weather.temperature }} °C</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Humidity</span>
+          <strong class="metric-value" id="wx-humidity">{{ weather.humidity }}%</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Rainfall</span>
+          <strong class="metric-value" id="wx-rain">{{ weather.precipitation }} mm</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Wind</span>
+          <strong class="metric-value" id="wx-wind">{{ weather.wind_speed }} km/h</strong>
+        </div>
+      </div>
+
+      <div class="live-alert-strip">
+        <strong>Advisory:</strong> <span id="wx-alert">{{ weather.alerts[0] }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid three-col">
+    <article class="card feature-card">
+      <div class="card-icon">🌱</div>
+      <h2>Smart Crop Recommendation</h2>
+      <p>Evaluate Nitrogen, Phosphorus, Potassium, soil pH, and rainfall to identify resilient and profitable crops.</p>
+      <a class="card-link" href="{{ url_for('crop_recommendation') }}">Launch Crop Advisor →</a>
+    </article>
+
+    <article class="card feature-card">
+      <div class="card-icon">🍃</div>
+      <h2>Plant Disease Detection</h2>
+      <p>Upload a leaf image with instant visual preview to detect early blight, chlorosis, or healthy foliage.</p>
+      <a class="card-link" href="{{ url_for('disease_detection') }}">Open Disease Scanner →</a>
+    </article>
+
+    <article class="card feature-card">
+      <div class="card-icon">🌦️</div>
+      <h2>Farmer Weather Alerts</h2>
+      <p>Track real-time temperature, humidity, rain, and wind thresholds with actionable spraying & irrigation alerts.</p>
+      <a class="card-link" href="{{ url_for('weather_alert') }}">Inspect Weather Station →</a>
+    </article>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const stationParams = new URLSearchParams({
+    city: "{{ default_station.city }}",
+    lat: "{{ default_station.lat }}",
+    lon: "{{ default_station.lon }}"
+  });
+
+  async function refreshTelemetry() {
+    const tag = document.getElementById("wx-synced");
+    if (tag) tag.textContent = "Updating...";
+    try {
+      const res = await fetch(`/api/telemetry?${stationParams.toString()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("wx-location").textContent = data.location;
+      document.getElementById("wx-temp").textContent = `${data.temperature} °C`;
+      document.getElementById("wx-humidity").textContent = `${data.humidity}%`;
+      document.getElementById("wx-rain").textContent = `${data.precipitation} mm`;
+      document.getElementById("wx-wind").textContent = `${data.wind_speed} km/h`;
+      document.getElementById("wx-alert").textContent = (data.alerts && data.alerts[0]) || "Conditions normal.";
+      if (tag && data.synced_at) tag.textContent = `Synced ${data.synced_at}`;
+    } catch (err) {
+      if (tag) tag.textContent = "Live fallback";
+    }
+  }
+
+  document.getElementById("sync-telemetry-btn")?.addEventListener("click", refreshTelemetry);
+  setInterval(refreshTelemetry, 60000);
+</script>
+{% endblock %}

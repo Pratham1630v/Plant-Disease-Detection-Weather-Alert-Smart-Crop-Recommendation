@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}AI Weather Intelligence — AgriPulse{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">AI AGRO-WEATHER INTELLIGENCE</span>
+    <h1>Smart Weather & AI Farmer Alerts</h1>
+    <p>Search any location across India for live weather, AI crop risk indices, and actionable farming advisories.</p>
+  </div>
+
+  <div class="preset-group">
+    <button type="button" class="chip-btn" onclick="selectCity('Chandur Railway')">Chandur Railway</button>
+    <button type="button" class="chip-btn" onclick="selectCity('Amravati')">Amravati</button>
+    <button type="button" class="chip-btn" onclick="selectCity('Nagpur')">Nagpur</button>
+    <button type="button" class="chip-btn" onclick="selectCity('Pune')">Pune</button>
+    <button type="button" class="chip-btn" onclick="selectCity('Delhi')">Delhi</button>
+    <button type="button" class="chip-btn" onclick="selectCity('Bengaluru')">Bengaluru</button>
+  </div>
+</div>
+
+<form method="POST" class="card form-grid" id="weather-form">
+  <label>City / District / State (India)
+    <input type="text" name="city" id="city-input" placeholder="e.g., Chandur Railway, Pune, Nagpur, Jaipur" value="{{ weather.location }}" required />
+  </label>
+  <label>Latitude (Optional — auto-resolved)
+    <input type="number" step="any" name="lat" id="lat-input" value="{{ lat }}" />
+  </label>
+  <label>Longitude (Optional — auto-resolved)
+    <input type="number" step="any" name="lon" id="lon-input" value="{{ lon }}" />
+  </label>
+  <button type="submit" class="btn btn-primary full-span">Run AI Weather Analysis</button>
+</form>
+
+{% if weather.error %}
+  <div class="alert error mt-12">{{ weather.error }}</div>
+{% endif %}
+
+<section class="card mt-20">
+  <div class="result-top">
+    <h2>Live Telemetry — {{ weather.location }}</h2>
+    <span class="confidence-badge">{{ weather.latitude }}°N, {{ weather.longitude }}°E</span>
+  </div>
+
+  <div class="metrics-row four-metrics mt-12">
+    <div class="metric-box">
+      <span class="metric-label">Temperature</span>
+      <strong class="metric-value">{{ weather.temperature }} °C</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Humidity</span>
+      <strong class="metric-value">{{ weather.humidity }}%</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Rainfall</span>
+      <strong class="metric-value">{{ weather.precipitation }} mm</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Wind Speed</span>
+      <strong class="metric-value">{{ weather.wind_speed }} km/h</strong>
+    </div>
+  </div>
+</section>
+
+<section class="card mt-20">
+  <h2>AI Agronomic Risk & Suitability Index</h2>
+
+  <div class="metrics-row four-metrics mt-12">
+    <div class="metric-box">
+      <span class="metric-label">Fungal / Blight Risk</span>
+      <strong class="metric-value">{{ weather.ai_scores.fungal_risk }}%</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Heat & Moisture Stress</span>
+      <strong class="metric-value">{{ weather.ai_scores.heat_stress }}%</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Spray Window Score</span>
+      <strong class="metric-value">{{ weather.ai_scores.spray_score }} / 100</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Spray Status</span>
+      <strong class="metric-value">{{ weather.ai_scores.spray_status }}</strong>
+    </div>
+  </div>
+
+  <h3 class="mt-20">AI Action Recommendations</h3>
+  <ul>
+    {% for rec in weather.ai_recommendations %}
+      <li>{{ rec }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if weather.llm_summary %}
+    <div class="live-alert-strip mt-12">
+      <strong>AI Agronomist Briefing:</strong>
+      <div style="white-space: pre-line; margin-top: 6px;">{{ weather.llm_summary }}</div>
+    </div>
+  {% endif %}
+
+  <h3 class="mt-20">Active Weather Alerts</h3>
+  <ul>
+    {% for alert in weather.alerts %}
+      <li>{{ alert }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function selectCity(cityName) {
+    const cityInput = document.getElementById("city-input");
+    const latInput = document.getElementById("lat-input");
+    const lonInput = document.getElementById("lon-input");
+    const form = document.getElementById("weather-form");
+    if (!cityInput || !form) return;
+
+    cityInput.value = cityName;
+    if (latInput) latInput.value = "";
+    if (lonInput) lonInput.value = "";
+    form.submit();
+  }
+</script>
+{% endblock %}

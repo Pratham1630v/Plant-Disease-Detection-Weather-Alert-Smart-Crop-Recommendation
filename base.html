@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AgriPulse — Smart Farming System{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="page-{{ request.endpoint }}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="live-status">
+        <span class="pulse-dot"></span>
+        <span>Live Telemetry Feed</span>
+        <span class="divider">•</span>
+        <strong id="topbar-station">{{ default_station.city }}, MH</strong>
+      </div>
+      <div class="topbar-right">
+        <span id="live-clock">Syncing clock...</span>
+        <span class="divider">•</span>
+        <span class="badge-pill">Flask Real-Time</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">🌿</span>
+        <span>
+          <strong>AgriPulse</strong>
+          <small>Smart Farming Suite</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('crop_recommendation') }}" class="{% if request.endpoint == 'crop_recommendation' %}active{% endif %}">Crop Advisor</a>
+        <a href="{{ url_for('disease_detection') }}" class="{% if request.endpoint == 'disease_detection' %}active{% endif %}">Disease Scan</a>
+        <a href="{{ url_for('weather_alert') }}" class="{% if request.endpoint == 'weather_alert' %}active{% endif %}">Weather Alerts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="{% if request.endpoint == 'index' %}home-main{% else %}container{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col brand-col">
+        <div class="brand footer-brand">
+          <span class="brand-mark">🌿</span>
+          <span>
+            <strong>AgriPulse Smart Farming</strong>
+            <small>Precision Crop, Disease & Weather Intelligence</small>
+          </span>
+        </div>
+        <p class="footer-copy">
+          Designed to assist growers with soil-driven crop choices, early leaf stress screening, and real-time weather advisories.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="{{ url_for('index') }}">Live Command Dashboard</a></li>
+          <li><a href="{{ url_for('crop_recommendation') }}">Smart Crop Recommendation</a></li>
+          <li><a href="{{ url_for('disease_detection') }}">Plant Disease Detection</a></li>
+          <li><a href="{{ url_for('weather_alert') }}">Farmer Weather Alerts</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Field Advisory Note</h4>
+        <p class="footer-copy">
+          Automated screening and weather alerts are decision-support tools. Always verify severe outbreaks or chemical dosages with a local agronomist.
+        </p>
+        <div class="footer-meta">Active Station: {{ default_station.city }} ({{ default_station.lat }}°N, {{ default_station.lon }}°E)</div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{ current_year }} AgriPulse Smart Farming System. Built with Python & Flask.</span>
+      <span>Real-Time Weather via Open-Meteo</span>
+    </div>
+  </footer>
+
+  <script>
+    function updateClock() {
+      const el = document.getElementById("live-clock");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short"
+      }) + " · " + now.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

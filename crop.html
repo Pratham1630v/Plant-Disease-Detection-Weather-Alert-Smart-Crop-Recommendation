@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}AI Smart Crop Recommendation — AgriPulse{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">AI SOIL & RAINFALL INTELLIGENCE</span>
+    <h1>Smart Crop Recommendation</h1>
+    <p>Enter soil NPK values, pH, and rainfall to rank high-suitability crops with AI soil guidance[cite: 9].</p>
+  </div>
+
+  <div class="preset-group">
+    <button type="button" class="chip-btn" onclick="applyPreset(80, 45, 50, 6.8, 105)">Cotton / Moderate</button>
+    <button type="button" class="chip-btn" onclick="applyPreset(45, 55, 45, 6.7, 115)">Soybean / Monsoon</button>
+    <button type="button" class="chip-btn" onclick="applyPreset(90, 50, 50, 6.4, 200)">Paddy / High Rain</button>
+    <button type="button" class="chip-btn" onclick="applyPreset(35, 50, 40, 6.9, 55)">Pulse / Low Rain</button>
+  </div>
+</div>
+
+<form method="POST" class="card form-grid" id="crop-form">
+  <label>Nitrogen — N (kg/ha)
+    <input type="number" step="any" name="nitrogen" value="{{ form_data.get('nitrogen', 70) }}" required />
+  </label>
+  <label>Phosphorus — P (kg/ha)
+    <input type="number" step="any" name="phosphorus" value="{{ form_data.get('phosphorus', 40) }}" required />
+  </label>
+  <label>Potassium — K (kg/ha)
+    <input type="number" step="any" name="potassium" value="{{ form_data.get('potassium', 40) }}" required />
+  </label>
+  <label>Soil pH (0–14)
+    <input type="number" step="0.1" name="ph" value="{{ form_data.get('ph', 6.8) }}" required />
+  </label>
+  <label>Rainfall (mm)
+    <input type="number" step="any" name="rainfall" value="{{ form_data.get('rainfall', 110) }}" required />
+  </label>
+  <button type="submit" class="btn btn-primary full-span">Generate AI Crop Recommendations</button>
+</form>
+
+{% if results %}
+<section class="card mt-20">
+  <div class="card-head-row">
+    <h2>AI Ranked Crop Recommendations</h2>
+    <span class="confidence-badge">Top Pick: {{ results.top_crop }}</span>
+  </div>
+
+  {% if results.ai_briefing %}
+    <div class="live-alert-strip mt-12">
+      <strong>AI Agronomist Summary:</strong> {{ results.ai_briefing }}
+    </div>
+  {% endif %}
+
+  <div class="results-stack mt-12">
+    {% for item in results.crops %}
+      <div class="result-item">
+        <div class="result-top">
+          <h3>#{{ loop.index }} {{ item.crop }} <small class="muted-text">({{ item.season }})</small></h3>
+          <span class="confidence-badge">AI Match: {{ item.confidence }}</span>
+        </div>
+
+        <div class="progress-track mt-12">
+          <div class="progress-fill healthy" style="width: {{ item.score }}%;"></div>
+        </div>
+
+        <p class="mt-12"><strong>Why it fits:</strong> {{ item.reason }}</p>
+        <p><strong>Cultivation Tip:</strong> {{ item.tip }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="mt-20">AI Soil & Moisture Notes</h3>
+  <ul class="ai-rec-list">
+    {% for note in results.soil_notes %}
+      <li>{{ note }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function applyPreset(n, p, k, ph, rain) {
+    const form = document.getElementById("crop-form");
+    form.nitrogen.value = n;
+    form.phosphorus.value = p;
+    form.potassium.value = k;
+    form.ph.value = ph;
+    form.rainfall.value = rain;
+  }
+</script>
+{% endblock %}

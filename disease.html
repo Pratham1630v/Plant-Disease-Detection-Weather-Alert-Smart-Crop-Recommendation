@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}AI Plant Disease Detection — AgriPulse{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">AI FOLIAGE DIAGNOSTICS & RECOMMENDATIONS</span>
+    <h1>Plant Disease Detection & AI Care Advisor</h1>
+    <p>Upload a leaf photograph for AI visual stress screening and personalized crop-care recommendations.</p>
+  </div>
+</div>
+
+<div class="disease-layout">
+  <!-- Left: Upload & Live Preview -->
+  <form method="POST" enctype="multipart/form-data" class="card disease-upload-card" id="disease-form">
+    <div class="card-head-row">
+      <h2>1. Upload Leaf Specimen</h2>
+      <span class="confidence-badge">JPG · PNG · WEBP</span>
+    </div>
+    <p class="muted-text">Use natural daylight and keep the leaf flat for clearer AI pixel & color analysis (Max 5 MB).</p>
+
+    <label class="upload-dropzone" for="leaf-input">
+      <span class="dropzone-icon">🍃</span>
+      <strong>Click to choose a leaf image</strong>
+      <small id="file-chosen-text">No file selected yet</small>
+      <input type="file" id="leaf-input" name="leaf_image" accept="image/*" required />
+    </label>
+
+    <div class="preview-card" id="preview-box" style="display: none;">
+      <img id="preview-img" alt="Selected leaf preview" />
+      <div class="preview-meta">
+        <strong id="preview-name"></strong>
+        <span id="preview-size"></span>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary full-span mt-12">Run AI Leaf Diagnosis</button>
+  </form>
+
+  <!-- Right: AI Diagnostics & AI Recommendations -->
+  <section class="card disease-ai-card">
+    <div class="card-head-row">
+      <h2>2. AI Diagnostic & Recommendation Engine</h2>
+      <span class="confidence-badge">{% if prediction %}{{ prediction.confidence }} Match{% else %}AI Ready{% endif %}</span>
+    </div>
+
+    {% if prediction %}
+      <div class="ai-diagnosis-banner">
+        <div>
+          <span class="mini-label">DETECTED PATTERN</span>
+          <h3>{{ prediction.disease }}</h3>
+        </div>
+        <span class="severity-pill">{{ prediction.severity }} Severity</span>
+      </div>
+
+      <p class="mt-12"><strong>Urgency:</strong> {{ prediction.urgency }}</p>
+      <p><strong>Primary Advisory:</strong> {{ prediction.treatment }}</p>
+
+      <div class="stress-bars mt-12">
+        <div class="stress-row">
+          <div class="stress-labels">
+            <span>Healthy Green Tissue</span>
+            <strong>{{ prediction.metrics.green_pct }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill healthy" style="width: {{ prediction.metrics.green_pct }}%;"></div>
+          </div>
+        </div>
+
+        <div class="stress-row">
+          <div class="stress-labels">
+            <span>Yellowing / Chlorosis Signal</span>
+            <strong>{{ prediction.metrics.chlorosis_pct }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill warn" style="width: {{ prediction.metrics.chlorosis_pct }}%;"></div>
+          </div>
+        </div>
+
+        <div class="stress-row">
+          <div class="stress-labels">
+            <span>Dark Spot / Lesion Signal</span>
+            <strong>{{ prediction.metrics.lesion_pct }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill danger" style="width: {{ prediction.metrics.lesion_pct }}%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="mt-20">AI Recommended Actions</h3>
+      <ul class="ai-rec-list">
+        {% for rec in prediction.ai_recommendations %}
+          <li>{{ rec }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3 class="mt-12">Preventive Best Practices</h3>
+      <ul class="ai-rec-list">
+        {% for step in prediction.prevention_steps %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-ai-state">
+        <p>Upload a leaf image on the left to see:</p>
+        <ul class="ai-rec-list">
+          <li><strong>AI Stress Breakdown:</strong> Green tissue, yellowing, and dark spot percentages.</li>
+          <li><strong>AI Care Recommendations:</strong> Step-by-step field actions, watering & nutrient advice.</li>
+          <li><strong>Prevention Checklist:</strong> Long-term foliage protection tips.</li>
+        </ul>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const input = document.getElementById("leaf-input");
+  const fileText = document.getElementById("file-chosen-text");
+  const box = document.getElementById("preview-box");
+  const img = document.getElementById("preview-img");
+  const pName = document.getElementById("preview-name");
+  const pSize = document.getElementById("preview-size");
+
+  input?.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    if (!file) {
+      box.style.display = "none";
+      if (fileText) fileText.textContent = "No file selected yet";
+      return;
+    }
+    img.src = URL.createObjectURL(file);
+    pName.textContent = file.name;
+    pSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+    if (fileText) fileText.textContent = `Selected: ${file.name}`;
+    box.style.display = "flex";
+  });
+</script>
+{% endblock %}
